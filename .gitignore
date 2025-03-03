@@ -1,7 +1,5 @@
-# Node.js 依赖
 node_modules/
 
-# 环境变量文件
 .env
 .env.local
 .env.production
@@ -9,15 +7,14 @@ node_modules/
 backend/firebase/functions/.env
 frontend/client/.env.local
 
-# Firebase 相关
 backend/firebase/functions/serviceAccountKey.json
 firebase-debug.log
 
-# React/Vite 生成的 `build/` 或 `dist/`
+
 frontend/client/build/
 frontend/client/dist/
 
-# VSCode & 系统文件
+
 .vscode/
 .DS_Store
 Thumbs.db
