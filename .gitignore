@@ -7,7 +7,7 @@ node_modules/
 backend/firebase/functions/.env
 frontend/client/.env.local
 
-backend/firebase/functions/serviceAccountKey.json
+backend/firebase/functions/config/serviceAccountKey.json
 firebase-debug.log
 
 
