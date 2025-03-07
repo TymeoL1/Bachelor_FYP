@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+body, html {
+    margin: 0;
+    padding: 0;
+  }
+  
 .overlay {
     position: fixed;
     top: 0;
@@ -12,7 +17,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000; /* 弹窗在最上层 */
+    z-index: 1000;
 }
 
 .overlay-content {

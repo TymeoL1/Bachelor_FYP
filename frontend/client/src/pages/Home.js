@@ -16,7 +16,6 @@ function Home({ openPost }) {
             const querySnapshot = await getDocs(collection(db, "items"));
             let itemsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             
-            // 关键词
             if (searchKeyWord) {
                 itemsData = itemsData.filter(item => 
                     item.title.toLowerCase().includes(searchKeyWord.toLowerCase()) || 
@@ -24,17 +23,14 @@ function Home({ openPost }) {
                 );
             }
 
-            // 过滤
             if (filterFree) {
                 itemsData = itemsData.filter(item => item.isFree);
             }
 
-            // 类别
             if (selectedCategory) {
                 itemsData = itemsData.filter(item => item.category === selectedCategory);
             }
 
-            // 排序
             itemsData.sort((a, b) => sortNewest ? 
                 b.createdAt.toMillis() - a.createdAt.toMillis() : 
                 a.createdAt.toMillis() - b.createdAt.toMillis()
@@ -51,7 +47,7 @@ function Home({ openPost }) {
 
             <input
                 type="text"
-                placeholder="Search..."
+                placeholder="What are you looking for?"
                 value={searchKeyWord}
                 onChange={(e) => setSearchKeyWord(e.target.value)}
                 className="w-full px-2 py-2 border rounded-md mb-4 focus:outline-none focus:ring-2 focus:ring-blue-400"

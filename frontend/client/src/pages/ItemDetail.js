@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { db } from "../firebase/firestore";
 import { doc, updateDoc } from "firebase/firestore";
+import FadeInText from '../components/FadeInText';
+import WaveDivider from '../components/WaveDivider';
 
 function ItemDetail({ item, onClose }) {
     const [isEditing, setIsEditing] = useState(false);
@@ -20,7 +22,7 @@ function ItemDetail({ item, onClose }) {
 
         alert("Your listing is now fresh & updated! ✨");
         setIsEditing(false);
-        onClose(true); // 更新后刷新界面
+        onClose(true);
     };
 
     return (
