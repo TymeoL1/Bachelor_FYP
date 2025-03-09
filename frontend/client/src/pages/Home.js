@@ -49,7 +49,10 @@ function Home({ openPost }) {
 
     return (
         <div className={`w-full min-h-screen ${isSidebarOpen ? "overflow-hidden" : ""}`}>
-            <Header toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
+            <Header
+                toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+                onPost={openPost}
+            />
 
             <div
                 className="relative w-full h-[80vh] sm:h-[90vh] bg-cover bg-center"

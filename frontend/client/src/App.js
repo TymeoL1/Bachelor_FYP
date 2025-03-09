@@ -16,14 +16,12 @@ function App() {
                 <Route path="/home" element={<Home openPost={() => setShowPost(true)} />} />
                 <Route path="/dashboard" element={<DashBoard />} />
                 <Route path="/setup-profile" element={<SetupProfile />} />
+                <Route path="/post" element={<Post />} />
             </Routes>
 
             {showPost && (
-                <div className="overlay">
-                    <div className="overlay-content">
-                        <button onClick={() => setShowPost(false)}>Close</button>
-                        <Post />
-                    </div>
+                <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50">
+                    <Post onClose={() => setShowPost(false)} />
                 </div>
             )}
         </div>
