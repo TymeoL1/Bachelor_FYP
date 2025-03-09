@@ -80,10 +80,12 @@ function Post({ onClose }) {
                 <select value={category} onChange={(e) => setCategory(e.target.value)}
                     className="mt-1 mb-4 rounded-md px-2 py-2 border border-gray-300 text-left w-full">
                     <option value="">Choose Categories</option>
+                    <option value="Bedding">Bedding</option>
                     <option value="Kitchenware">Kitchenware</option>
-                    <option value="Furniture">Furniture</option>
-                    <option value="Clothing">Clothing</option>
+                    <option value="Decorations">Decorations</option>
                     <option value="Electronics">Electronics</option>
+                    <option value="Clothing">Clothing</option>
+                    
                 </select>
 
                 <label className="flex items-center space-x-2">

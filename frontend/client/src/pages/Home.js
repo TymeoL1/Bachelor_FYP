@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase/firestore";
 import { useNavigate } from "react-router-dom";
+import Header from "../components/Header";
+import SearchBar from "../components/SearchBar";
+import Menu from "../components/Menu";
+import Category from "../assets/confused.png";
+import PictureDisplay from "../components/PictureDisplay";
 
 function Home({ openPost }) {
     const navigate = useNavigate();
@@ -10,15 +15,16 @@ function Home({ openPost }) {
     const [filterFree, setFilterFree] = useState(false);
     const [sortNewest, setSortNewest] = useState(true);
     const [selectedCategory, setSelectedCategory] = useState("");
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
         const fetchItems = async () => {
             const querySnapshot = await getDocs(collection(db, "items"));
             let itemsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            
+
             if (searchKeyWord) {
-                itemsData = itemsData.filter(item => 
-                    item.title.toLowerCase().includes(searchKeyWord.toLowerCase()) || 
+                itemsData = itemsData.filter(item =>
+                    item.title.toLowerCase().includes(searchKeyWord.toLowerCase()) ||
                     item.description.toLowerCase().includes(searchKeyWord.toLowerCase())
                 );
             }
@@ -31,8 +37,8 @@ function Home({ openPost }) {
                 itemsData = itemsData.filter(item => item.category === selectedCategory);
             }
 
-            itemsData.sort((a, b) => sortNewest ? 
-                b.createdAt.toMillis() - a.createdAt.toMillis() : 
+            itemsData.sort((a, b) => sortNewest ?
+                b.createdAt.toMillis() - a.createdAt.toMillis() :
                 a.createdAt.toMillis() - b.createdAt.toMillis()
             );
 
@@ -42,63 +48,30 @@ function Home({ openPost }) {
     }, [searchKeyWord, filterFree, sortNewest, selectedCategory]);
 
     return (
-        <div>
-            <h1>Home Page</h1>
+        <div className={`w-full min-h-screen ${isSidebarOpen ? "overflow-hidden" : ""}`}>
+            <Header toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
 
-            <input
-                type="text"
-                placeholder="What are you looking for?"
-                value={searchKeyWord}
-                onChange={(e) => setSearchKeyWord(e.target.value)}
-                className="w-full px-2 py-2 border rounded-md mb-4 focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
+            <div
+                className="relative w-full h-[80vh] sm:h-[90vh] bg-cover bg-center"
+                style={{ backgroundImage: `url('/bg04.jpg')` }}
+            >
+                <div className="absolute inset-0 bg-black bg-opacity-20"></div>
 
-            <div className="mb-4">
-                <label>
-                    <input 
-                        type="checkbox" 
-                        checked={filterFree} 
-                        onChange={(e) => setFilterFree(e.target.checked)}
-                    /> Only Free
-                </label>
+                <div className={`relative z-10 w-full flex flex-col items-center justify-center h-full transition-all duration-300 ${isSidebarOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+                    }`}>
+                    <SearchBar searchKeyWord={searchKeyWord} setSearchKeyWord={setSearchKeyWord} />
+                </div>
+            </div>
+            <Menu isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} />
 
-                <button 
-                    onClick={() => setSortNewest(!sortNewest)}
-                    className="ml-4 px-3 py-1 border rounded-md bg-gray-200 hover:bg-gray-300 transition"
-                >
-                    {sortNewest ? "The Newest ↓" : "The Oldest ↑"}
-                </button>
-
-                <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}>
-                    <option value="">All Categories</option>
-                    <option value="Kitchenware">Kitchenware</option>
-                    <option value="Furniture">Furniture</option>
-                    <option value="Clothing">Clothing</option>
-                </select>
+            <div className="w-full flex items-center justify-center gap-6 mt-10">
+                <img src={Category} alt="Category" className="w-16 h-16 md:w-20 md:h-20 object-contain" />
+                <div className="text-center text-gray-800 font-bold text-2xl md:text-3xl">
+                    Not sure where to start? <br /> Browse by category!
+                </div>
             </div>
 
-            <button onClick={openPost}>Post Your Item Now!</button>
-            <button onClick={() => navigate("/dashboard")}>DashBoard</button>
-
-            <ul>
-                {items.map(item => (
-                    <li key={item.id}>
-                        <h2>
-                            {item.isFree && <span style={{ color: "red" }}>🎁 </span>}
-                            {item.title}
-                        </h2>
-                        <p>{item.description}</p>
-                        {item.imageUrl && (
-                            <img 
-                                src={item.imageUrl} 
-                                alt={item.title} 
-                                style={{ width: "150px", height: "150px", objectFit: "cover" }} 
-                            />
-                        )}
-                        <p>📅 Upload Time: {item.createdAt.toDate().toLocaleString()}</p>
-                    </li>
-                ))}
-            </ul>
+            <PictureDisplay />
         </div>
     );
 }
