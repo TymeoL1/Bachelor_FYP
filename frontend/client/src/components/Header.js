@@ -20,8 +20,10 @@ function Header({ toggleSidebar, onPost }) {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
     
-    const textColor = location.pathname === "/home" ? "text-white" : "text-black";
-    const iconFilter = location.pathname === "/home" ? "invert" : "";
+    const isHomeOrDashboard = location.pathname === "/home" || location.pathname === "/dashboard";
+    const textColor = isHomeOrDashboard ? "text-white" : "text-black";
+    const iconFilter = isHomeOrDashboard ? "invert" : "";
+    
 
     return (
         <header

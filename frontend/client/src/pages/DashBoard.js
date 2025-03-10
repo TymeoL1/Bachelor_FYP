@@ -1,16 +1,24 @@
 import { useState, useEffect } from "react";
 import { db } from "../firebase/firestore";
-import { collection, getDocs, deleteDoc, doc } from "firebase/firestore";
+import { collection, getDocs, deleteDoc, doc, getDoc } from "firebase/firestore";
+import { getAuth } from "firebase/auth";
 import ItemDetail from "./ItemDetail";
 import SetupProfile from "./SetupProfile";
 import { useNavigate } from "react-router-dom";
+import ProductCard from "../components/ProductCard";
+import Header from "../components/Header";
+import countryFlags from "../assets/countryFlags";
+import userBg from "../assets/user.jpg";
+import Shelves from "../assets/warehouse.png";
 
 function DashBoard() {
     const [items, setItems] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
     const [showProfile, setShowProfile] = useState(false);
+    const [user, setUser] = useState(null);
 
     const navigate = useNavigate();
+    const auth = getAuth();
 
     const fetchItems = async () => {
         try {
@@ -22,69 +30,113 @@ function DashBoard() {
         }
     };
 
+    const fetchUserProfile = async () => {
+        try {
+            const currentUser = auth.currentUser;
+            if (!currentUser) return;
+            const userDoc = await getDoc(doc(db, "users", currentUser.uid));
+            if (userDoc.exists()) {
+                setUser(userDoc.data());
+            }
+        } catch (error) {
+            console.error("Error fetching user profile:", error);
+        }
+    };
+
     useEffect(() => {
         fetchItems();
+        fetchUserProfile();
     }, []);
 
     const handleDelete = async (id) => {
         try {
             await deleteDoc(doc(db, "items", id));
-            fetchItems();
+            setItems((prevItems) => prevItems.filter(item => item.id !== id));
         } catch (error) {
             console.error("Error deleting item:", error);
         }
     };
 
     return (
-        <div>
-            <h1>Dashboard - Your Uploaded Items</h1>
-            <button 
-                onClick={() => navigate("/home")} 
-                className="mb-4 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition"
-            >
-                🏠 Back to Home
-            </button>
-            <button 
-                onClick={() => setShowProfile(true)}
-                className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-            >
-                修改个人信息
-            </button>
-            <ul>
-                {items.map(item => (
-                    <li key={item.id} style={{ marginBottom: "20px" }}>
-                        <h2>
-                            {item.isFree && <span style={{ color: "red" }}>❤️ </span>}
-                            {item.title}
-                        </h2>
-                        <p>{item.description}</p>
-                        {item.imageUrl && (
-                            <img 
-                                src={item.imageUrl} 
-                                alt={item.title} 
-                                style={{ width: "150px", height: "150px", objectFit: "cover" }} 
-                            />
-                        )}
-                        <p>📅 上传时间: {item.createdAt.toDate().toLocaleString()}</p>
+        <div className="w-full min-h-screen bg-gray-100">
+            <Header />
 
-                        <button onClick={() => setSelectedItem(item)} style={{ fontSize: "20px", cursor: "pointer" }}>
-                            ✏️
-                        </button>
-                        
-                        <button onClick={() => handleDelete(item.id)}>Delete</button>
-                    </li>
+            {/* User Profile*/}
+            <div
+                className="relative w-full min-h-[40vh] flex justify-center items-center bg-cover bg-center"
+                style={{ backgroundImage: `url(${userBg})` }}
+            >
+                <div className="absolute inset-0 bg-black bg-opacity-50"></div>
+
+                <div className="relative flex flex-col items-center justify-center text-center px-10 bg-white bg-opacity-20 shadow-lg rounded-lg p-6 w-[350px]">
+                    
+                    <button
+                        onClick={() => setShowProfile(true)}
+                        className="absolute top-2 right-2 px-4 py-2 text-sm text-white transition"
+                    >
+                        Manage Info
+                    </button>
+
+                    {user && (
+                        <div className="flex flex-col items-center mt-6">
+                            {user.avatarUrl && (
+                                <img
+                                    src={user.avatarUrl}
+                                    alt="User Avatar"
+                                    className="w-24 h-24 rounded-full border border-gray-300 shadow-md mb-3"
+                                />
+                            )}
+                            <p className="text-lg font-semibold text-white">{user.nickname || "User"}</p>
+                            <div className="flex items-center mt-2">
+                                {user.country && countryFlags[user.country] && (
+                                    <img
+                                        src={countryFlags[user.country]}
+                                        alt={user.country}
+                                        className="w-6 h-4 mr-2"
+                                    />
+                                )}
+                                <span className="text-gray-200">{user.country}</span>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* My Shelves */}
+            <div className="container flex mx-auto p-6">
+                <img src={Shelves} alt="Shelves" className="w-16 h-16 md:w-20 md:h-20 object-contain" />
+                <h1 className="text-3xl font-bold mb-4 ml-4 mt-5">My Shelves</h1>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 container mx-auto">
+                {items.map(item => (
+                    <ProductCard
+                        key={item.id}
+                        item={item}
+                        onEdit={setSelectedItem}
+                        onDelete={handleDelete}
+                    />
                 ))}
-            </ul>
+            </div>
 
             {showProfile && (
-                <SetupProfile closeProfile={() => setShowProfile(false)} />
+                <SetupProfile
+                    closeProfile={() => {
+                        setShowProfile(false);
+                        fetchUserProfile();
+                    }}
+                    user={user}
+                />
             )}
-            
+
             {selectedItem && (
-                <ItemDetail item={selectedItem} onClose={(refresh) => {
-                    setSelectedItem(null);  
-                    if (refresh) fetchItems();
-                }} />
+                <ItemDetail
+                    item={selectedItem}
+                    onClose={(refresh) => {
+                        setSelectedItem(null);
+                        if (refresh) fetchItems();
+                    }}
+                />
             )}
         </div>
     );

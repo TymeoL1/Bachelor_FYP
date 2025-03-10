@@ -73,7 +73,6 @@ function Home({ openPost }) {
                     Not sure where to start? <br /> Browse by category!
                 </div>
             </div>
-
             <PictureDisplay />
         </div>
     );

@@ -1,41 +1,65 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { getAuth } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
-import { uploadImage } from "../firebase/storage";
-import { db } from "../firebase/firestore";
+import { uploadAvatar } from "../firebase/storage";
+import { updateUserProfile } from "../firebase/firestore";
 
-function SetupProfile({ closeProfile }) {
+function SetupProfile({ closeProfile, user }) {
     const auth = getAuth();
-    const [nickname, setNickname] = useState("");
-    const [country, setCountry] = useState("");
+
+    const countryList = [
+        { name: "United States", code: "US" },
+        { name: "China", code: "CN" },
+        { name: "France", code: "FR" },
+        { name: "Germany", code: "DE" },
+        { name: "United Kingdom", code: "GB" },
+        { name: "Japan", code: "JP" },
+        { name: "Canada", code: "CA" },
+        { name: "India", code: "IN" },
+        { name: "Australia", code: "AU" },
+    ];
+
+    // Pre-populate user information
+    const [nickname, setNickname] = useState(user?.nickname || "");
+    const [country, setCountry] = useState(user?.country || "");
     const [avatar, setAvatar] = useState(null);
+    const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || "");
     const [uploading, setUploading] = useState(false);
 
+    useEffect(() => {
+        if (user) {
+            setNickname(user.nickname || "");
+            setCountry(user.country || "");
+            setAvatarUrl(user.avatarUrl || "");
+        }
+    }, [user]);
+
     const handleSubmit = async () => {
-        if (!nickname || !country || !avatar) {
-            alert("请填写所有信息并上传头像！");
+        if (!nickname || !country) {
+            alert("Please fill in all the details!");
             return;
         }
 
         setUploading(true);
         try {
-            const user = auth.currentUser;
-            if (!user) throw new Error("未检测到用户，请重新登录");
+            const currentUser = auth.currentUser;
+            if (!currentUser) throw new Error("User not detected. Please log in again.");
 
-            const avatarUrl = await uploadImage(avatar);
+            let newAvatarUrl = avatarUrl;
+            if (avatar) {
+                newAvatarUrl = await uploadAvatar(currentUser.uid, avatar);
+            }
 
-            await setDoc(doc(db, "users", user.uid), {
+            await updateUserProfile(currentUser.uid, {
                 nickname,
                 country,
-                avatarUrl,
-                createdAt: new Date(),
+                avatarUrl: newAvatarUrl
             });
 
-            alert("设置成功！");
+            alert("Profile updated successfully!");
             closeProfile();
         } catch (error) {
-            console.error("设置失败", error);
-            alert("设置失败，请重试！");
+            console.error("Update failed", error);
+            alert("Something went wrong. Please try again!");
         }
         setUploading(false);
     };
@@ -43,39 +67,61 @@ function SetupProfile({ closeProfile }) {
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
             <div className="bg-white p-6 rounded-lg shadow-lg max-w-md w-full">
-                <h1 className="text-2xl font-bold mb-4 text-center">编辑个人信息</h1>
+                <h1 className="text-2xl font-bold mb-4 text-center">Edit Personal Info</h1>
+
+                {/* preview adv */}
+                {avatarUrl && (
+                    <img
+                        src={avatarUrl}
+                        alt="User Avatar"
+                        className="w-24 h-24 rounded-full border border-gray-300 shadow-md mx-auto mb-4"
+                    />
+                )}
+
+                {/* username */}
                 <input
                     type="text"
-                    placeholder="昵称"
+                    placeholder="Username"
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
                     className="w-full px-3 py-2 border rounded-md"
                 />
-                <input
-                    type="text"
-                    placeholder="国籍"
+
+                {/* national */}
+                 <select
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-md"
-                />
+                    className="w-full px-3 py-2 border rounded-md mt-3"
+                >
+                    <option value="" disabled>Select your country</option>
+                    {countryList.map((c) => (
+                        <option key={c.code} value={c.name}>
+                            {c.name}
+                        </option>
+                    ))}
+                </select>
+
+                {/* upload adv */}
                 <input
                     type="file"
                     accept="image/*"
                     onChange={(e) => setAvatar(e.target.files[0])}
-                    className="w-full px-3 py-2 border rounded-md"
+                    className="w-full px-3 py-2 border rounded-md mt-3"
                 />
-                <button 
-                    onClick={handleSubmit} 
-                    disabled={uploading} 
+                {/* submit */}
+                <button
+                    onClick={handleSubmit}
+                    disabled={uploading}
                     className="w-full mt-3 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-700 transition"
                 >
-                    {uploading ? "上传中..." : "提交"}
+                    {uploading ? "Uploading..." : "Save"}
                 </button>
-                <button 
-                    onClick={closeProfile} 
+                {/* close botton */}
+                <button
+                    onClick={closeProfile}
                     className="w-full mt-3 px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-700 transition"
                 >
-                    关闭
+                    Close
                 </button>
             </div>
         </div>

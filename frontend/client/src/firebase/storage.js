@@ -9,4 +9,11 @@ const uploadImage = async (file) => {
     return await getDownloadURL(storageRef);
 };
 
-export { storage, uploadImage };
+const uploadAvatar = async (uid, file) => {
+    if (!uid) throw new Error("User ID is required");
+    const storageRef = ref(storage, `avatars/${uid}`);
+    await uploadBytes(storageRef, file);
+    return await getDownloadURL(storageRef);
+};
+
+export { storage, uploadImage, uploadAvatar };

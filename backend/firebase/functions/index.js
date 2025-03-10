@@ -58,7 +58,7 @@ app.post("/generateToken", async (req, res) => {
     res.send(customToken);
   } catch (error) {
     console.error("服务器错误:", error);
-    res.status(500).json({ error: "服务器错误" });
+    res.status(500).json({ error: "Server Error" });
   }
 });
 
