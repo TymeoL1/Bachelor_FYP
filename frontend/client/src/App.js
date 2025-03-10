@@ -6,25 +6,34 @@ import Post from "./pages/Post";
 import DashBoard from "./pages/DashBoard";
 import SetupProfile from "./pages/SetupProfile";
 import MainPage from "./pages/MainPage";
+import Menu from "./components/Menu";
 
 function App() {
     const [showPost, setShowPost] = useState(false);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+    const openPost = () => setShowPost(true);
+    const closePost = () => setShowPost(false);
+    const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
 
     return (
         <div>
             <Routes>
                 <Route path="/" element={<Login />} />
-                <Route path="/home" element={<Home openPost={() => setShowPost(true)} />} />
-                <Route path="/dashboard" element={<DashBoard />} />
+                <Route path="/home" element={<Home openPost={openPost} toggleSidebar={toggleSidebar} />} />
+                <Route path="/dashboard" element={<DashBoard openPost={openPost} toggleSidebar={toggleSidebar} />} />
+                <Route path="/main" element={<MainPage openPost={openPost} toggleSidebar={toggleSidebar} />} />
                 <Route path="/setup-profile" element={<SetupProfile />} />
-                <Route path="/post" element={<Post />} />
-                <Route path="/main" element={<MainPage openPost={() => setShowPost(true)} />} />
             </Routes>
 
             {showPost && (
                 <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50">
-                    <Post onClose={() => setShowPost(false)} />
+                    <Post onClose={closePost} />
                 </div>
+            )}
+
+            {isSidebarOpen && (
+                <Menu isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} />
             )}
         </div>
     );

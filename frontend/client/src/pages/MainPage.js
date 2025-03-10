@@ -3,17 +3,16 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase/firestore";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
-import Menu from "../components/Menu";
-import SearchBar from "../components/SearchBar";
 import BackArrow from "../assets/back.png";
 import ImageList from "../components/ImageList";
+import Menu from "../components/Menu";
 
-function MainPage({ openPost }) {
+function MainPage({ openPost, toggleSidebar }) {
     const navigate = useNavigate();
-    const [items, setItems] = useState([]);
     const [searchParams] = useSearchParams();
-    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const category = searchParams.get("category") || "";
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [items, setItems] = useState([]);
 
     useEffect(() => {
         const fetchItems = async () => {
@@ -29,10 +28,9 @@ function MainPage({ openPost }) {
         fetchItems();
     }, [category]);
 
-
     return (
         <div className={`px-10 min-h-screen ${isSidebarOpen ? "overflow-hidden" : ""}`}>
-            <Header toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
+            <Header toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} onPost={openPost} />
             <Menu isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} />
 
             <div className="w-full h-[30vh] sm:h-[20vh] mt-[15vh] flex border-b items-center relative px-10">
@@ -44,7 +42,7 @@ function MainPage({ openPost }) {
                 </button>
 
                 <h1 className="text-6xl ml-32 sm:ml-[8vh] flex-1">
-                    {category ? ` ${category}` : "All Items"}
+                    {category ? `${category}` : "All Items"}
                 </h1>
 
                 <ImageList category={category} />

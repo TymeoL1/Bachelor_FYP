@@ -6,7 +6,8 @@ const countryFlags = {
     "UK": "https://flagcdn.com/w40/gb.png",
     "Japan": "https://flagcdn.com/w40/jp.png",
     "India": "https://flagcdn.com/w40/in.png",
-    "Canada": "https://flagcdn.com/w40/ca.png"
+    "Canada": "https://flagcdn.com/w40/ca.png",
+    "Ireland": "https://flagcdn.com/w40/ie.png",
 };
 
 export default countryFlags;

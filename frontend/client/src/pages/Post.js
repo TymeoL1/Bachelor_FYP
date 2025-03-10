@@ -60,7 +60,7 @@ function Post({ onClose }) {
                     placeholder="Title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="w-full px-1 py-2 border rounded-md mb-4"
+                    className="w-full px-1 py-2 border-b rounded-md mb-4"
                 />
 
                 <textarea

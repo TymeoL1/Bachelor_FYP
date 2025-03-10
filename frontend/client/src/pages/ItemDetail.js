@@ -45,8 +45,10 @@ function ItemDetail({ item, onClose }) {
                     <label>Category</label>
                     <select value={category} onChange={(e) => setCategory(e.target.value)} disabled={!isEditing} className="w-full px-3 py-2 border rounded-md">
                         <option value="">Choose Category</option>
+                        <option value="Bedding">Bedding</option>
                         <option value="Kitchenware">Kitchenware</option>
-                        <option value="Furniture">Furniture</option>
+                        <option value="Decoration">Decoration</option>
+                        <option value="Practical Tool">Practical Tool</option>
                         <option value="Clothing">Clothing</option>
                     </select>
                 </div>

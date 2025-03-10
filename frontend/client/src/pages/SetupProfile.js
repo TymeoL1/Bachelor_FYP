@@ -16,6 +16,7 @@ function SetupProfile({ closeProfile, user }) {
         { name: "Canada", code: "CA" },
         { name: "India", code: "IN" },
         { name: "Australia", code: "AU" },
+        { name: "Ireland", code: "IE" }
     ];
 
     // Pre-populate user information
@@ -108,7 +109,7 @@ function SetupProfile({ closeProfile, user }) {
                     onChange={(e) => setAvatar(e.target.files[0])}
                     className="w-full px-3 py-2 border rounded-md mt-3"
                 />
-                {/* submit */}
+                {/* submit*/}
                 <button
                     onClick={handleSubmit}
                     disabled={uploading}
@@ -116,7 +117,7 @@ function SetupProfile({ closeProfile, user }) {
                 >
                     {uploading ? "Uploading..." : "Save"}
                 </button>
-                {/* close botton */}
+                {/* close*/}
                 <button
                     onClick={closeProfile}
                     className="w-full mt-3 px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-700 transition"

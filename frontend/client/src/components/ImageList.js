@@ -13,7 +13,7 @@ const ImageList = ({ category }) => {
     const images = [
         { src: Bedding_page, alt: "Bedding", label: "Bedding" },
         { src: Kitchen_page, alt: "Kitchenware", label: "Kitchenware" },
-        { src: Decoration_page, alt: "Decoration", label: "Decorations" },
+        { src: Decoration_page, alt: "Decoration", label: "Decoration" },
         { src: Tool_page, alt: "Practical Tool", label: "Practical Tool" },
         { src: Clothes_page, alt: "Clothes", label: "Clothing" },
     ];
