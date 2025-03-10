@@ -1,137 +1,63 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { db } from "../firebase/firestore";
-import { collection, getDocs, deleteDoc, doc, getDoc } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
-import ItemDetail from "./ItemDetail";
-import SetupProfile from "./SetupProfile";
-import { useNavigate } from "react-router-dom";
-import ProductCard from "../components/ProductCard";
-import Header from "../components/Header";
-import countryFlags from "../assets/countryFlags";
+import { doc, updateDoc } from "firebase/firestore";
 
-function DashBoard() {
-    const [items, setItems] = useState([]);
-    const [selectedItem, setSelectedItem] = useState(null);
-    const [showProfile, setShowProfile] = useState(false);
-    const [user, setUser] = useState(null);
+function ItemDetail({ item, onClose }) {
+    const [isEditing, setIsEditing] = useState(false);
+    const [title, setTitle] = useState(item.title);
+    const [description, setDescription] = useState(item.description);
+    const [category, setCategory] = useState(item.category || "");
+    const [isFree, setIsFree] = useState(item.isFree);
 
-    const navigate = useNavigate();
-    const auth = getAuth();
-
-    const fetchItems = async () => {
+    const handleSave = async () => {
         try {
-            const querySnapshot = await getDocs(collection(db, "items"));
-            const itemsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            setItems(itemsData);
+            await updateDoc(doc(db, "items", item.id), {
+                title,
+                description,
+                category: category || "",
+                isFree
+            });
+            alert("Your listing is updated!");
+            setIsEditing(false);
+            onClose(true);
         } catch (error) {
-            console.error("Error fetching items:", error);
-        }
-    };
-
-    const fetchUserProfile = async () => {
-        try {
-            const currentUser = auth.currentUser;
-            if (!currentUser) return;
-            const userDoc = await getDoc(doc(db, "users", currentUser.uid));
-            if (userDoc.exists()) {
-                setUser(userDoc.data());
-            }
-        } catch (error) {
-            console.error("Error fetching user profile:", error);
-        }
-    };
-
-    useEffect(() => {
-        fetchItems();
-        fetchUserProfile();
-    }, []);
-
-    const handleDelete = async (id) => {
-        try {
-            await deleteDoc(doc(db, "items", id));
-            setItems((prevItems) => prevItems.filter(item => item.id !== id));
-        } catch (error) {
-            console.error("Error deleting item:", error);
+            console.error("Error updating item:", error);
+            alert("Failed to update item.");
         }
     };
 
     return (
-        <div className="w-full min-h-screen bg-gray-100">
-            <Header />
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+            <div className="bg-white p-6 rounded-lg shadow-lg max-w-md w-full relative">
+                <h2 className="text-2xl font-bold mb-4 text-center">Item Detail</h2>
 
-            <div className="flex justify-center items-center min-h-[40vh]">
-                <div className="bg-white p-6 rounded-lg shadow-lg flex flex-col items-center text-center w-80">
-                    <h2 className="text-2xl font-bold mb-4">User Profile</h2>
-                    
-                    {user && (
-                        <div className="flex flex-col items-center">
-                            {user.avatarUrl && (
-                                <img 
-                                    src={user.avatarUrl} 
-                                    alt="User Avatar" 
-                                    className="w-24 h-24 rounded-full border border-gray-300 shadow-md mb-3"
-                                />
-                            )}
-                            <p className="text-lg font-semibold">{user.nickname || "User"}</p>
-                            <div className="flex items-center mt-2">
-                                {user.country && countryFlags[user.country] && (
-                                    <img 
-                                        src={countryFlags[user.country]} 
-                                        alt={user.country} 
-                                        className="w-6 h-4 mr-2"
-                                    />
-                                )}
-                                <span className="text-gray-600">{user.country}</span>
-                            </div>
-                        </div>
-                    )}
+                <button onClick={() => onClose(false)} className="absolute top-2 right-2 text-gray-600 hover:text-gray-900">
+                    ❌
+                </button>
 
-                    <button 
-                        onClick={() => setShowProfile(true)}
-                        className="w-full mt-4 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-700 transition"
-                    >
-                        Manage Personal Info
-                    </button>
+                <div className="space-y-3">
+                    <label>Title</label>
+                    <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} disabled={!isEditing} className="w-full px-3 py-2 border rounded-md" />
 
-                    <button 
-                        onClick={() => navigate("/home")} 
-                        className="w-full mt-2 px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-700 transition"
-                    >
-                        🏠 Back to Home
-                    </button>
+                    <label>Description</label>
+                    <textarea value={description} onChange={(e) => setDescription(e.target.value)} disabled={!isEditing} className="w-full px-3 py-2 border rounded-md" />
+
+                    <label>Category</label>
+                    <select value={category} onChange={(e) => setCategory(e.target.value)} disabled={!isEditing} className="w-full px-3 py-2 border rounded-md">
+                        <option value="">Choose Category</option>
+                        <option value="Kitchenware">Kitchenware</option>
+                        <option value="Furniture">Furniture</option>
+                        <option value="Clothing">Clothing</option>
+                    </select>
+                </div>
+
+                <div className="mt-5 flex justify-between">
+                    <button onClick={() => setIsEditing(!isEditing)} className="px-4 py-2 bg-yellow-500 text-white rounded-md">{isEditing ? "Cancel" : "Edit"}</button>
+                    {isEditing && <button onClick={handleSave} className="px-4 py-2 bg-blue-500 text-white rounded-md">Save</button>}
                 </div>
             </div>
-
-            <div className="container mx-auto p-6">
-                <h1 className="text-3xl font-bold mb-4 text-center">Your Uploaded Items</h1>
-                
-                <div className="grid grid-cols-3 gap-4">
-                    {items.map(item => (
-                        <ProductCard 
-                            key={item.id} 
-                            item={item} 
-                            onEdit={setSelectedItem} 
-                            onDelete={handleDelete} 
-                        />
-                    ))}
-                </div>
-            </div>
-
-            {showProfile && (
-                <SetupProfile closeProfile={() => setShowProfile(false)} />
-            )}
-            
-            {selectedItem && (
-                <ItemDetail 
-                    item={selectedItem} 
-                    onClose={(refresh) => {
-                        setSelectedItem(null);  
-                        if (refresh) fetchItems();
-                    }} 
-                />
-            )}
         </div>
     );
 }
 
-export default DashBoard;
+export default ItemDetail;
