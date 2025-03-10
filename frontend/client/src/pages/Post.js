@@ -83,7 +83,7 @@ function Post({ onClose }) {
                     <option value="Bedding">Bedding</option>
                     <option value="Kitchenware">Kitchenware</option>
                     <option value="Decorations">Decorations</option>
-                    <option value="Electronics">Electronics</option>
+                    <option value="Practical Tool">Practical Tool</option>
                     <option value="Clothing">Clothing</option>
                     
                 </select>

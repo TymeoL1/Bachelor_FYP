@@ -55,7 +55,7 @@ function Home({ openPost }) {
             />
 
             <div
-                className="relative w-full h-[80vh] sm:h-[90vh] bg-cover bg-center"
+                className="relative px-10 h-[50vh] sm:h-[50vh] xl:h-[80vh] bg-cover bg-center"
                 style={{ backgroundImage: `url('/bg04.jpg')` }}
             >
                 <div className="absolute inset-0 bg-black bg-opacity-20"></div>

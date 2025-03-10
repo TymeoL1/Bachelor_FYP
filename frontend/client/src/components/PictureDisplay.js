@@ -9,7 +9,7 @@ import clothes from "../assets/clothes.jpg";
 const images = [
     { src: bedroom, caption: "Bedroom", category: "Bedding" },
     { src: kitchen, caption: "Kitchenware", category: "Kitchenware" },
-    { src: decorations, caption: "Decorations", category: "Decorations" },
+    { src: decorations, caption: "Decorations", category: "Decoration" },
     { src: practicalTool, caption: "Practical Tool", category: "Practical Tool" },
     { src: clothes, caption: "Clothes", category: "Clothes" },
 ];
@@ -24,7 +24,7 @@ function PictureDisplay() {
                     <div 
                         key={index} 
                         className="relative w-full h-[50vh] cursor-pointer"
-                        onClick={() => navigate(`/dashboard?category=${img.category}`)}
+                        onClick={() => navigate(`/main?category=${img.category}`)}
                     >
                         <img src={img.src} alt={img.caption} className="w-full h-full object-cover rounded-lg shadow-lg" />
                         <div className="absolute bottom-4 left-4 text-white text-xl font-bold px-4 py-2 rounded underline">

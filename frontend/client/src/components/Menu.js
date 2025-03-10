@@ -9,7 +9,7 @@ function Menu({ isSidebarOpen, setIsSidebarOpen }) {
         <>
 
             <div className={`fixed inset-0 z-50 top-0 left-0 h-full w-full flex transition-opacity duration-500 
-                ${isSidebarOpen ? "opacity-100 pointer-events-auto ease-in-out" : "opacity-0 pointer-events-none"}`}
+                ${isSidebarOpen ? "opacity-200 pointer-events-auto ease-in-out" : "opacity-0 pointer-events-none"}`}
             >
                 <div className="w-1/2 bg-[#f1f4ed] h-full p-6 relative">
 

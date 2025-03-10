@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Post from "./pages/Post";
 import DashBoard from "./pages/DashBoard";
 import SetupProfile from "./pages/SetupProfile";
+import MainPage from "./pages/MainPage";
 
 function App() {
     const [showPost, setShowPost] = useState(false);
@@ -17,6 +18,7 @@ function App() {
                 <Route path="/dashboard" element={<DashBoard />} />
                 <Route path="/setup-profile" element={<SetupProfile />} />
                 <Route path="/post" element={<Post />} />
+                <Route path="/main" element={<MainPage openPost={() => setShowPost(true)} />} />
             </Routes>
 
             {showPost && (
