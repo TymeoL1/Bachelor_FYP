@@ -23,6 +23,7 @@ function App() {
                 <Route path="/home" element={<Home openPost={openPost} toggleSidebar={toggleSidebar} />} />
                 <Route path="/dashboard" element={<DashBoard openPost={openPost} toggleSidebar={toggleSidebar} />} />
                 <Route path="/main" element={<MainPage openPost={openPost} toggleSidebar={toggleSidebar} />} />
+                <Route path="/mainpage" element={<MainPage openPost={openPost} toggleSidebar={toggleSidebar} />} />
                 <Route path="/setup-profile" element={<SetupProfile />} />
             </Routes>
 

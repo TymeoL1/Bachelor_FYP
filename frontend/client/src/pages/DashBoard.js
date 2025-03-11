@@ -51,7 +51,7 @@ function DashBoard({ openPost, toggleSidebar }) {
             <div className="relative w-full min-h-[40vh] flex justify-center items-center bg-cover bg-center" style={{ backgroundImage: `url(${userBg})` }}>
                 <div className="absolute inset-0 bg-black bg-opacity-50"></div>
                 <div className="relative flex flex-col items-center bg-white bg-opacity-20 rounded-lg p-6 w-[350px]">
-                    <button onClick={() => setShowProfile(true)} className="absolute top-2 right-2 text-white">Manage Info</button>
+                    <button onClick={() => setShowProfile(true)} className="absolute top-2 right-2 text-white">Manage</button>
                     {user && (
                         <div className="flex flex-col items-center mt-6 text-white">
                             {user.avatarUrl && <img src={user.avatarUrl} className="w-24 h-24 rounded-full mb-3" />}
