@@ -9,6 +9,7 @@ import MainPage from "./pages/MainPage";
 import Menu from "./components/Menu";
 import Message from "./pages/Message";
 import ChatList from "./pages/ChatList";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
     const [showPost, setShowPost] = useState(false);
@@ -29,6 +30,8 @@ function App() {
                 <Route path="/setup-profile" element={<SetupProfile />} />
                 <Route path="/message/:sellerId" element={<Message />} />
                 <Route path="/chat" element={<ChatList />} />
+                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/dashboard" element={<DashBoard />} />
             </Routes>
 
             {showPost && (

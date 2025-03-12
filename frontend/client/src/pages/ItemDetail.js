@@ -51,10 +51,22 @@ function ItemDetail({ item, onClose }) {
                         <option value="Practical Tool">Practical Tool</option>
                         <option value="Clothing">Clothing</option>
                     </select>
+
+                    <label className="flex items-center space-x-2">
+                        <input 
+                            type="checkbox" 
+                            checked={isFree} 
+                            onChange={(e) => setIsFree(e.target.checked)} 
+                            disabled={!isEditing}
+                        />
+                        <span>Is this item free?</span>
+                    </label>
                 </div>
 
                 <div className="mt-5 flex justify-between">
-                    <button onClick={() => setIsEditing(!isEditing)} className="px-4 py-2 bg-yellow-500 text-white rounded-md">{isEditing ? "Cancel" : "Edit"}</button>
+                    <button onClick={() => setIsEditing(!isEditing)} className="px-4 py-2 bg-yellow-500 text-white rounded-md">
+                        {isEditing ? "Cancel" : "Edit"}
+                    </button>
                     {isEditing && <button onClick={handleSave} className="px-4 py-2 bg-blue-500 text-white rounded-md">Save</button>}
                 </div>
             </div>

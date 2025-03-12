@@ -1,4 +1,4 @@
-import { getFirestore, collection, getDocs, addDoc, doc, getDoc, setDoc, query, orderBy, onSnapshot} from "firebase/firestore";
+import { getFirestore, collection, getDocs, addDoc, doc, getDoc, setDoc, query, orderBy, onSnapshot, deleteDoc} from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 import { app } from "./config";
 
@@ -8,7 +8,6 @@ const storage = getStorage(app);
 /*user info */
 const getUserProfile = async (uid) => {
     if (!uid) {
-        console.error("❌ getUserProfile received undefined UID");
         return null;
     }
 
@@ -16,7 +15,6 @@ const getUserProfile = async (uid) => {
         const userDoc = await getDoc(doc(db, "users", uid));
         return userDoc.exists() ? userDoc.data() : null;
     } catch (error) {
-        console.error("❌ Error fetching user profile:", error);
         return null;
     }
 };
@@ -42,13 +40,13 @@ const addItem = async (itemData) => {
 /*send message*/
 const sendMessage = async (senderId, receiverId, messageText) => {
     if (!senderId || !receiverId || receiverId === "undefined" || !messageText.trim()) {
-        console.error("❌ Error: sendMessage missing parameters", senderId, receiverId, messageText);
+        console.error("Error: sendMessage missing parameters", senderId, receiverId, messageText);
         return;
     }
 
     const chatId = await getChatId(senderId, receiverId);
     if (!chatId) {
-        console.error("❌ Error: Failed to generate chatId");
+        console.error("Error: Failed to generate chatId");
         return;
     }
 
@@ -61,18 +59,18 @@ const sendMessage = async (senderId, receiverId, messageText) => {
         timestamp: new Date(),
     });
 
-    console.log("✅ Message sent successfully to:", receiverId);
+    console.log("Message sent successfully to:", receiverId);
 };
 
 
 const getChatId = async (user1, user2) => {
     if (!user1 || !user2 || user1 === "undefined" || user2 === "undefined") {
-        console.error("❌ Error: getChatId received an undefined user:", user1, user2);
+        console.error("Error: getChatId received an undefined user:", user1, user2);
         return null;
     }
 
     const chatId = user1 < user2 ? `${user1}_${user2}` : `${user2}_${user1}`;
-    console.log("✅ Generated chat ID:", chatId);
+    console.log("Generated chat ID:", chatId);
 
     const chatRef = doc(db, "chats", chatId);
     const chatSnap = await getDoc(chatRef);
@@ -86,13 +84,13 @@ const getChatId = async (user1, user2) => {
 
 const listenForMessages = (senderId, receiverId, callback) => {
     if (!senderId || !receiverId) {
-        console.error("❌ Error: listenForMessages received undefined sender or receiver:", senderId, receiverId);
+        console.error("Error: listenForMessages received undefined sender or receiver:", senderId, receiverId);
         return () => {};
     }
 
     return getChatId(senderId, receiverId).then(chatId => {
         if (!chatId) {
-            console.error("❌ Error: Failed to get chatId");
+            console.error("Error: Failed to get chatId");
             return () => {};
         }
 
@@ -106,5 +104,29 @@ const listenForMessages = (senderId, receiverId, callback) => {
     });
 };
 
+const checkIfAdmin = async (uid) => {
+    if (!uid) return false;
+    const userDoc = await getDoc(doc(db, "user_id", uid));
+    return userDoc.exists() && userDoc.data().role === "admin";
+};
 
-export { db, storage, getUserProfile, updateUserProfile, getItems, addItem, sendMessage, listenForMessages };
+const getAllItemsForAdmin = async () => {
+    try {
+        const itemsSnapshot = await getDocs(collection(db, "items"));
+        return itemsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    } catch (error) {
+        console.error("Error fetching all items:", error);
+        return [];
+    }
+};
+
+const deleteItem = async (itemId) => {
+    try {
+        await deleteDoc(doc(db, "items", itemId));
+        console.log("Item deleted:", itemId);
+    } catch (error) {
+        console.error("Error deleting item:", error);
+    }
+};
+
+export { db, storage, getUserProfile, updateUserProfile, getItems, addItem, sendMessage, listenForMessages, checkIfAdmin, getAllItemsForAdmin, deleteItem};

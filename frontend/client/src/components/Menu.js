@@ -52,14 +52,14 @@ function Menu({ isSidebarOpen, setIsSidebarOpen }) {
                                     setIsSidebarOpen(false);
                                 }}
                             >
-                                💬 Chat
+                                Chat
                             </li>
                             <li className="p-5 border-b cursor-pointer hover:text-[#5c8063] transition duration-300">Options 3</li>
                             <li 
                                 className="p-5 border-b cursor-pointer text-red-500 hover:text-red-700 transition duration-300"
                                 onClick={handleSignOut}
                             >
-                                🚪 Sign Out
+                                Sign Out
                             </li>
                         </ul>
                     </div>
