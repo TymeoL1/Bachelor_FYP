@@ -1,28 +1,110 @@
-import { getFirestore, collection, getDocs, addDoc, doc, getDoc, setDoc } from "firebase/firestore";
+import { getFirestore, collection, getDocs, addDoc, doc, getDoc, setDoc, query, orderBy, onSnapshot} from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 import { app } from "./config";
 
 const db = getFirestore(app);
 const storage = getStorage(app);
 
+/*user info */
 const getUserProfile = async (uid) => {
-    if (!uid) return null;
-    const userDoc = await getDoc(doc(db, "users", uid));
-    return userDoc.exists() ? userDoc.data() : null;
+    if (!uid) {
+        console.error("❌ getUserProfile received undefined UID");
+        return null;
+    }
+
+    try {
+        const userDoc = await getDoc(doc(db, "users", uid));
+        return userDoc.exists() ? userDoc.data() : null;
+    } catch (error) {
+        console.error("❌ Error fetching user profile:", error);
+        return null;
+    }
 };
+
 
 const updateUserProfile = async (uid, profileData) => {
     if (!uid) throw new Error("User ID is required");
     await setDoc(doc(db, "users", uid), profileData, { merge: true });
 };
 
+/*
+shelves*/
 const getItems = async () => {
     const querySnapshot = await getDocs(collection(db, "items"));
     return querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 };
 
+/*add items*/
 const addItem = async (itemData) => {
     await addDoc(collection(db, "items"), itemData);
 };
 
-export { db, storage, getUserProfile, updateUserProfile, getItems, addItem };
+/*send message*/
+const sendMessage = async (senderId, receiverId, messageText) => {
+    if (!senderId || !receiverId || receiverId === "undefined" || !messageText.trim()) {
+        console.error("❌ Error: sendMessage missing parameters", senderId, receiverId, messageText);
+        return;
+    }
+
+    const chatId = await getChatId(senderId, receiverId);
+    if (!chatId) {
+        console.error("❌ Error: Failed to generate chatId");
+        return;
+    }
+
+    const messageRef = collection(db, "chats", chatId, "messages");
+
+    await addDoc(messageRef, {
+        senderId,
+        receiverId,
+        text: messageText,
+        timestamp: new Date(),
+    });
+
+    console.log("✅ Message sent successfully to:", receiverId);
+};
+
+
+const getChatId = async (user1, user2) => {
+    if (!user1 || !user2 || user1 === "undefined" || user2 === "undefined") {
+        console.error("❌ Error: getChatId received an undefined user:", user1, user2);
+        return null;
+    }
+
+    const chatId = user1 < user2 ? `${user1}_${user2}` : `${user2}_${user1}`;
+    console.log("✅ Generated chat ID:", chatId);
+
+    const chatRef = doc(db, "chats", chatId);
+    const chatSnap = await getDoc(chatRef);
+
+    if (!chatSnap.exists()) {
+        await setDoc(chatRef, { participants: [user1, user2], createdAt: new Date() });
+    }
+
+    return chatId;
+};
+
+const listenForMessages = (senderId, receiverId, callback) => {
+    if (!senderId || !receiverId) {
+        console.error("❌ Error: listenForMessages received undefined sender or receiver:", senderId, receiverId);
+        return () => {};
+    }
+
+    return getChatId(senderId, receiverId).then(chatId => {
+        if (!chatId) {
+            console.error("❌ Error: Failed to get chatId");
+            return () => {};
+        }
+
+        const messagesRef = collection(db, "chats", chatId, "messages");
+        const q = query(messagesRef, orderBy("timestamp", "asc"));
+
+        return onSnapshot(q, (snapshot) => {
+            const messages = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            callback(messages);
+        });
+    });
+};
+
+
+export { db, storage, getUserProfile, updateUserProfile, getItems, addItem, sendMessage, listenForMessages };

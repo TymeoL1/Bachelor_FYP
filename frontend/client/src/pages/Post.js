@@ -51,51 +51,68 @@ function Post({ onClose }) {
             alert("Upload Failed, try again please!");
         }
         setUploading(false);
-    }
+    };
 
     return (
-        <div className="overlay">
-            <div className="overlay-content relative">
-                <button
-                    onClick={onClose}
-                    className="absolute top-2 right-2 text-2xl"
-                >
-                    ✖
-                </button>
-
-                <h2 className="text-xl font-semibold">Share your product</h2>
-                <input
-                    type="text"
-                    placeholder="Title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="input"
-                />
-                <textarea
-                    placeholder="Description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="textarea"
-                />
-                <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => setImage(e.target.files[0])}
-                    className="input"
-                />
-                <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                    <option value="">Select Category</option>
-                    <option value="Bedding">Bedding</option>
-                    <option value="Kitchenware">Kitchenware</option>
-                    <option value="Decorations">Decorations</option>
-                    <option value="Practical Tool">Practical Tool</option>
-                    <option value="Clothing">Clothing</option>
-                </select>
-
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+            <div className="bg-white p-6 rounded-lg shadow-lg max-w-lg w-full relative">
+                <div className="flex justify-between items-center mb-4">
+                    <h2 className="text-xl font-semibold">Share your product</h2>
+                    <button
+                        onClick={onClose}
+                        className="text-2xl text-gray-600 hover:text-gray-900"
+                    >
+                        ✖
+                    </button>
+                </div>
+                
+                <div className="space-y-4">
+                    <input
+                        type="text"
+                        placeholder="Title"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    />
+                    <textarea
+                        placeholder="Description"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        className="w-full h-24 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    />
+                    <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => setImage(e.target.files[0])}
+                        className="w-full px-3 py-2 border rounded-md"
+                    />
+                    <select
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value)}
+                        className="w-full px-3 py-2 border rounded-md bg-white"
+                    >
+                        <option value="">Select Category</option>
+                        <option value="Bedding">Bedding</option>
+                        <option value="Kitchenware">Kitchenware</option>
+                        <option value="Decorations">Decorations</option>
+                        <option value="Practical Tool">Practical Tool</option>
+                        <option value="Clothing">Clothing</option>
+                    </select>
+                    <div className="flex items-center space-x-2">
+                        <input
+                            type="checkbox"
+                            checked={isFree}
+                            onChange={(e) => setIsFree(e.target.checked)}
+                            className="h-5 w-5"
+                        />
+                        <span className="text-gray-700">Free Item</span>
+                    </div>
+                </div>
+                
                 <button
                     onClick={handleUpload}
                     disabled={uploading}
-                    className={`btn ${uploading ? "disabled" : ""}`}
+                    className={`w-full mt-4 py-2 text-white rounded-md transition ${uploading ? "bg-gray-400 cursor-not-allowed" : "bg-blue-500 hover:bg-blue-700"}`}
                 >
                     {uploading ? "Uploading..." : "Post Item"}
                 </button>

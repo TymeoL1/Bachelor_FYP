@@ -7,6 +7,8 @@ import DashBoard from "./pages/DashBoard";
 import SetupProfile from "./pages/SetupProfile";
 import MainPage from "./pages/MainPage";
 import Menu from "./components/Menu";
+import Message from "./pages/Message";
+import ChatList from "./pages/ChatList";
 
 function App() {
     const [showPost, setShowPost] = useState(false);
@@ -25,6 +27,8 @@ function App() {
                 <Route path="/main" element={<MainPage openPost={openPost} toggleSidebar={toggleSidebar} />} />
                 <Route path="/mainpage" element={<MainPage openPost={openPost} toggleSidebar={toggleSidebar} />} />
                 <Route path="/setup-profile" element={<SetupProfile />} />
+                <Route path="/message/:sellerId" element={<Message />} />
+                <Route path="/chat" element={<ChatList />} />
             </Routes>
 
             {showPost && (

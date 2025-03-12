@@ -1,13 +1,23 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { getAuth, signOut } from "firebase/auth";
 import closeIcon from "../assets/cross.png";
 
 function Menu({ isSidebarOpen, setIsSidebarOpen }) {
     const navigate = useNavigate();
+    const auth = getAuth();
+
+    const handleSignOut = async () => {
+        try {
+            await signOut(auth);
+            navigate("/");
+        } catch (error) {
+            console.error("Sign out failed:", error);
+        }
+    };
 
     return (
         <>
-
             <div className={`fixed inset-0 z-50 top-0 left-0 h-full w-full flex transition-opacity duration-500 
                 ${isSidebarOpen ? "opacity-200 pointer-events-auto ease-in-out" : "opacity-0 pointer-events-none"}`}
             >
@@ -35,9 +45,22 @@ function Menu({ isSidebarOpen, setIsSidebarOpen }) {
                             >
                                 My Dashboard
                             </li>
-                            <li className="p-5 border-b cursor-pointer hover:text-[#5c8063] transition duration-300">Options 2</li>
+                            <li 
+                                className="p-5 border-b cursor-pointer hover:text-[#5c8063] transition duration-300"
+                                onClick={() => {
+                                    navigate("/chat");
+                                    setIsSidebarOpen(false);
+                                }}
+                            >
+                                💬 Chat
+                            </li>
                             <li className="p-5 border-b cursor-pointer hover:text-[#5c8063] transition duration-300">Options 3</li>
-                            <li className="p-5 border-b cursor-pointer hover:text-[#5c8063] transition duration-300">Options 4</li>
+                            <li 
+                                className="p-5 border-b cursor-pointer text-red-500 hover:text-red-700 transition duration-300"
+                                onClick={handleSignOut}
+                            >
+                                🚪 Sign Out
+                            </li>
                         </ul>
                     </div>
                 </div>

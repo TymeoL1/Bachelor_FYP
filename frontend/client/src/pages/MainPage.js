@@ -7,6 +7,7 @@ import BackArrow from "../assets/back.png";
 import ImageList from "../components/ImageList";
 import Menu from "../components/Menu";
 import ShelfCard from "../components/ShelfCard";
+import Tag from "../assets/tag.png";
 
 function MainPage({ openPost, toggleSidebar }) {
     const navigate = useNavigate();
@@ -25,7 +26,7 @@ function MainPage({ openPost, toggleSidebar }) {
                 const querySnapshot = await getDocs(collection(db, "items"));
                 const itemsData = await Promise.all(querySnapshot.docs.map(async (docSnap) => {
                     const itemData = { id: docSnap.id, ...docSnap.data() };
-                    
+
                     if (itemData.sellerId) {
                         const sellerRef = doc(db, "users", itemData.sellerId);
                         const sellerSnap = await getDoc(sellerRef);
@@ -41,7 +42,6 @@ function MainPage({ openPost, toggleSidebar }) {
                                 avatar: "/default-avatar.png",
                                 nickname: "Unknown Seller",
                                 nationality: "Not specified"
-                                
                             };
                         }
                     } else {
@@ -55,12 +55,12 @@ function MainPage({ openPost, toggleSidebar }) {
                     return itemData;
                 }));
 
-                const filteredItems = searchQuery 
-                    ? itemsData.filter(item => 
-                        item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                const filteredItems = searchQuery
+                    ? itemsData.filter(item =>
+                        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                         item.description.toLowerCase().includes(searchQuery.toLowerCase())
                     )
-                    : category 
+                    : category
                         ? itemsData.filter(item => item.category === category)
                         : itemsData;
 
@@ -92,8 +92,8 @@ function MainPage({ openPost, toggleSidebar }) {
                     {searchQuery
                         ? `Search Results for "${searchQuery}"`
                         : category
-                        ? `Category: ${category}`
-                        : "All Items"}
+                            ? `${category}`
+                            : "All Items"}
                 </h1>
                 <ImageList />
             </div>
@@ -101,29 +101,28 @@ function MainPage({ openPost, toggleSidebar }) {
             {loading ? (
                 <p className="text-center text-lg mt-6">Loading items...</p>
             ) : (
-                <div>
-                    <ul>
-                        {items.map(item => (
-                            <li 
-                                key={item.id} 
-                                className="mb-6 cursor-pointer hover:bg-gray-100 p-3 rounded-md"
-                                onClick={() => setSelectedItem(item)}
-                            >
-                                <h2 className="text-xl font-semibold">
-                                    {item.isFree && <span style={{ color: "red" }}>🎁 </span>}
-                                    {item.title}
-                                </h2>
-                                <p>{item.description}</p>
-                                {item.imageUrl && (
-                                    <img
-                                        src={item.imageUrl}
-                                        alt={item.title}
-                                        className="w-48 h-48 object-cover"
-                                    />
-                                )}
-                            </li>
-                        ))}
-                    </ul>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 p-6">
+                    {items.map(item => (
+                        <div
+                            key={item.id}
+                            className="min-h-[200px] sm:min-h-[250px] md:min-h-[300px] lg:min-h-[500px] cursor-pointer p-4 rounded-lg shadow-lg border transition-transform transform hover:scale-105 space-y-4"
+                            onClick={() => setSelectedItem(item)}
+                        >
+                            {item.imageUrl && (
+                                <img
+                                    src={item.imageUrl}
+                                    alt={item.title}
+                                    className="w-full h-2/3 rounded-md mb-4"
+                                />
+                            )}
+                            <h2 className="text-3xl font-bold flex items-center gap-4 border-b pb-2">
+                                <img src={Tag} alt="Tag" className="w-8 h-8 inline-block" />
+                                {item.isFree && <span className="text-red-500">🎁 </span>}
+                                {item.title}
+                            </h2>
+                            <p className="text-gray-600">{item.description}</p>
+                        </div>
+                    ))}
                 </div>
             )}
 
