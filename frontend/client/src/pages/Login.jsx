@@ -62,45 +62,47 @@ function Login() {
                 throw new Error("Please enter your password.");
             }
     
+            let requestBody;
+    
             if (requiresFirstLogin) {
-                console.log("First-time login detected, using generateToken.");
-                const response = await fetch("https://api-amojftd5ga-uc.a.run.app/generateToken", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        studentId: String(studentId),
-                        firstName: firstName.trim(),
-                        sureName: sureName.trim()
-                    })
-                });
-    
-                if (!response.ok) {
-                    throw new Error("Oops! Wrong student ID or name. Please check and enter again！");
-                }
-    
-                const token = await response.text();
-                console.log("Received token, signing in with Firebase.");
-                await signInWithCustomToken(auth, token);
+                requestBody = {
+                    studentId: String(studentId),
+                    firstName: firstName.trim(),
+                    sureName: sureName.trim(),
+                };
             } else {
-                console.log("Checking user_id collection for password...");
-                const passwordRef = doc(db, `user_id/${studentId}`);
-                const passwordDoc = await getDoc(passwordRef);
-    
-                if (!passwordDoc.exists()) {
-                    throw new Error("Student ID not found.");
-                }
-    
-                const storedPassword = passwordDoc.data().password;
-                console.log(`Stored password in Firestore: ${storedPassword}`);
-    
-                if (storedPassword !== password) {
-                    throw new Error("Invalid Student ID or Password.");
-                }
-    
-                console.log("Password match, proceeding with login.");
+                requestBody = {
+                    studentId: studentId,
+                    password: password.trim(),
+                };
             }
     
-            console.log("Successfully logged in. Redirecting...");
+            const response = await fetch("https://api-amojftd5ga-uc.a.run.app/generateToken", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(requestBody),
+            });
+    
+            if (!response.ok) {
+                const { error } = await response.json();
+                throw new Error(error || "Failed to authenticate.");
+            }
+    
+            const { token } = await response.json();
+            console.log("Received authentication token, signing in...");
+            await signInWithCustomToken(auth, token);
+    
+            const user = auth.currentUser;
+            if (user) {
+                const isAdmin = await checkIfAdmin(user.uid);
+                if (isAdmin) {
+                    console.log("User is an admin. Redirecting to /admin.");
+                    navigate("/admin");
+                    return;
+                }
+            }
+
+            console.log("Successfully logged in with Firebase Auth. Redirecting...");
             navigate("/home");
     
         } catch (err) {

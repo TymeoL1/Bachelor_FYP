@@ -40,7 +40,7 @@ function Post({ onClose }) {
                 sellerId: user.uid,
                 createdAt: Timestamp.now(),
             });
-
+            
             alert("Success!");
             setTitle("");
             setDescription("");
