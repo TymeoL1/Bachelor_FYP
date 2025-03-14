@@ -2,10 +2,13 @@ import { useState, useEffect } from "react";
 import { getAuth } from "firebase/auth";
 import { uploadAvatar } from "../firebase/storage";
 import { updateUserProfile } from "../firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
+import { db } from "../firebase/firestore";
 
 function SetupProfile({ closeProfile, user }) {
     const auth = getAuth();
     const [password, setPassword] = useState("");
+    const [isPasswordEditable, setIsPasswordEditable] = useState(false);
 
     const countryList = [
         { name: "United States", code: "US" },
@@ -28,11 +31,11 @@ function SetupProfile({ closeProfile, user }) {
     const [uploading, setUploading] = useState(false);
 
     useEffect(() => {
-        if (user && user.password) {
+        if (user) {
             setNickname(user.nickname || "");
             setCountry(user.country || "");
             setAvatarUrl(user.avatarUrl || "");
-            setPassword(user.password);
+            setPassword(user.password || "");
         }
     }, [user]);
 
@@ -52,15 +55,27 @@ function SetupProfile({ closeProfile, user }) {
                 newAvatarUrl = await uploadAvatar(currentUser.uid, avatar);
             }
 
+            await setDoc(doc(db, `user_id/${currentUser.uid}`),
+                { password: isPasswordEditable ? password : user.password || "" },
+                { merge: true }
+            );
+
+            await updateUserProfile(currentUser.uid, {
+                nickname,
+                country,
+                avatarUrl: newAvatarUrl
+            });
+
             await updateUserProfile(currentUser.uid, {
                 nickname,
                 country,
                 avatarUrl: newAvatarUrl,
-                password: password.trim() ? password : user.password || ""
+                password: isPasswordEditable ? password : user.password || ""
             });
 
             alert("Profile updated successfully!");
             closeProfile();
+
         } catch (error) {
             console.error("Update failed", error);
             alert("Something went wrong. Please try again!");
@@ -69,7 +84,7 @@ function SetupProfile({ closeProfile, user }) {
     };
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
             <div className="bg-white p-6 rounded-lg shadow-lg max-w-md w-full">
                 <h1 className="text-2xl font-bold mb-4 text-center">Edit Personal Info</h1>
 
@@ -114,13 +129,22 @@ function SetupProfile({ closeProfile, user }) {
                 />
 
                 {/* set Password */}
-                <input
-                    type="password"
-                    placeholder="Set a password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-md mt-3"
-                />
+                <div className="relative flex items-center mt-3">
+                    <input
+                        type="password"
+                        placeholder="Set a password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full px-3 py-2 border rounded-md"
+                        disabled={!isPasswordEditable}
+                    />
+                    <button
+                        onClick={() => setIsPasswordEditable(!isPasswordEditable)}
+                        className="absolute right-3 text-gray-500 hover:text-gray-800"
+                    >
+                        ✏️
+                    </button>
+                </div>
 
                 {/* submit*/}
                 <button

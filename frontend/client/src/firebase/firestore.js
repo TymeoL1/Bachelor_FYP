@@ -130,7 +130,7 @@ const deleteItem = async (itemId) => {
 const checkUserHasPassword = async (uid) => {
     if (!uid) return null;
     try {
-        const userRef = doc(db, "users", uid);
+        const userRef = doc(db, "user_id", uid);
         const userDoc = await getDoc(userRef);
 
         if (userDoc.exists()) {
