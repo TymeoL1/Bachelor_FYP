@@ -27,10 +27,24 @@ function AdminDashboard() {
         fetchItems();
     }, []);
 
-    const handleDeleteItem = async (id) => {
-        await deleteItem(id);
-        setItems(prev => prev.filter(item => item.id !== id));
-    };
+    const handleDeleteItem = async (id, title) => {
+        const currentUser = auth.currentUser;
+        if (!currentUser) {
+            console.error("No user is logged in. Cannot delete item.");
+            return;
+        }
+    
+        console.log(`User [${currentUser.uid}] is attempting to delete item: [${id}] - ${title}`);
+    
+        try {
+            await deleteItem(id);
+            console.log(`Item deleted successfully: [${id}] - ${title}`);
+    
+            setItems(prev => prev.filter(item => item.id !== id));
+        } catch (error) {
+            console.error(`Error deleting item: [${id}] - ${title}`, error);
+        }
+    }
 
     const handleEditItem = (item) => {
         setSelectedItem(item);

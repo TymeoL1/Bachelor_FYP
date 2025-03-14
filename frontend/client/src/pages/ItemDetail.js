@@ -11,15 +11,28 @@ function ItemDetail({ item, onClose }) {
 
     const handleSave = async () => {
         try {
+
+            console.log("Updating item in Firestore:", { 
+                id: item.id, 
+                newTitle: title, 
+                newDescription: description, 
+                newCategory: category, 
+                isFree: isFree 
+            });
+
             await updateDoc(doc(db, "items", item.id), {
                 title,
                 description,
                 category: category || "",
                 isFree
             });
+            
+            console.log("Item updated successfully in Firestore!");
+
             alert("Your listing is updated!");
             setIsEditing(false);
             onClose(true);
+
         } catch (error) {
             console.error("Error updating item:", error);
             alert("Failed to update item.");

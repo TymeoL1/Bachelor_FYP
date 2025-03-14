@@ -18,44 +18,26 @@ function MainPage({ openPost, toggleSidebar }) {
     const [items, setItems] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [showFreeOnly, setShowFreeOnly] = useState(false);
+    const [sortByDate, setSortByDate] = useState(0);
 
     useEffect(() => {
-        const fetchItems = async () => {
-            setLoading(true);
+        setLoading(true);
+    
+        (async () => {
             try {
                 const querySnapshot = await getDocs(collection(db, "items"));
-                const itemsData = await Promise.all(querySnapshot.docs.map(async (docSnap) => {
+                let itemsData = querySnapshot.docs.map(docSnap => {
                     const itemData = { id: docSnap.id, ...docSnap.data() };
-
-                    if (itemData.sellerId) {
-                        const sellerRef = doc(db, "users", itemData.sellerId);
-                        const sellerSnap = await getDoc(sellerRef);
-                        if (sellerSnap.exists()) {
-                            const sellerData = sellerSnap.data();
-                            itemData.seller = {
-                                avatar: sellerData.avatarUrl || "/default-avatar.png",
-                                nickname: sellerData.nickname || "Unknown Seller",
-                                nationality: sellerData.country || "Not specified"
-                            };
-                        } else {
-                            itemData.seller = {
-                                avatar: "/default-avatar.png",
-                                nickname: "Unknown Seller",
-                                nationality: "Not specified"
-                            };
-                        }
-                    } else {
-                        itemData.seller = {
-                            avatar: "/default-avatar.png",
-                            nickname: "Unknown Seller",
-                            nationality: "Not specified"
-                        };
-                    }
-
+    
+                    itemData.createdAt = itemData.createdAt?.toDate
+                        ? itemData.createdAt.toDate()
+                        : new Date(itemData.createdAt || 0);
+    
                     return itemData;
-                }));
-
-                const filteredItems = searchQuery
+                });
+    
+                let filteredItems = searchQuery
                     ? itemsData.filter(item =>
                         item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                         item.description.toLowerCase().includes(searchQuery.toLowerCase())
@@ -63,17 +45,43 @@ function MainPage({ openPost, toggleSidebar }) {
                     : category
                         ? itemsData.filter(item => item.category === category)
                         : itemsData;
+    
+                if (showFreeOnly) {
+                    filteredItems = filteredItems.filter(item => item.isFree);
+                }
 
+                if (sortByDate === 1) {
+                    console.log("Filter items by latest");
+                    filteredItems = [...filteredItems].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                } 
+                else 
+                {
+                    console.log("Sort by default");
+                }
+    
                 setItems(filteredItems);
             } catch (error) {
-                console.error("Error fetching items: ", error);
+
+                console.error("Error fetching items:", error);
+
             } finally {
+
                 setLoading(false);
             }
-        };
+        })();
 
-        fetchItems();
-    }, [searchQuery, category]);
+    }, [searchQuery, category, showFreeOnly, sortByDate]); 
+
+
+    const toggleFreeItems = () => {
+        setShowFreeOnly(!showFreeOnly);
+        console.log("Free Items Only");
+    };
+
+    const toggleSortByDate = () => {
+        setSortByDate(prev => (prev === 0 ? 1 : 0));
+        console.log(`Sorting by Date: ${sortByDate === 0 ? "newest" : "default"}`);
+    };
 
     return (
         <div className={`px-10 min-h-screen ${isSidebarOpen ? "overflow-hidden" : ""}`}>
@@ -98,31 +106,66 @@ function MainPage({ openPost, toggleSidebar }) {
                 <ImageList />
             </div>
 
+            <div>
+                <div
+                    className="ml-6 flex items-center space-x-3 cursor-pointer select-none mt-5"
+                    onClick={toggleFreeItems}
+                >
+                    <div className={`w-6 h-6 flex items-center justify-center border-2 rounded-md transition-all ${showFreeOnly ? "border-blue-500 text-blue-500" : "border-gray-400 text-white"
+                        }`}>
+                        {showFreeOnly && "✔"}
+                    </div>
+
+                    <span className="text-lg text-gray-700">Free Items Only 🎁</span>
+                </div>
+
+                <div
+                    className="ml-6 flex items-center space-x-3 cursor-pointer select-none"
+                    onClick={toggleSortByDate}
+                >
+                    <div className={`w-6 h-6 flex items-center justify-center border-2 rounded-md transition-all ${sortByDate ? "border-green-500 text-green-500" : "border-gray-400 text-white"
+                        }`}>
+                        {sortByDate && "✔"}
+                    </div>
+                    <span className="text-lg text-gray-700"> 
+                        {sortByDate === 1 ? "Sort by Date (newest)" : "Sort by Date (Defult)"}
+                        </span>
+                </div>
+            </div>
+
+
             {loading ? (
                 <p className="text-center text-lg mt-6">Loading items...</p>
+            ) : items.length === 0 ? (
+                <p className="text-center text-lg text-gray-500 mt-6">No Results Found</p>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 p-6">
-                    {items.map(item => (
-                        <div
-                            key={item.id}
-                            className="min-h-[200px] sm:min-h-[250px] md:min-h-[300px] lg:min-h-[500px] cursor-pointer p-4 rounded-lg shadow-lg border transition-transform transform hover:scale-105 space-y-4"
-                            onClick={() => setSelectedItem(item)}
-                        >
-                            {item.imageUrl && (
-                                <img
-                                    src={item.imageUrl}
-                                    alt={item.title}
-                                    className="w-full h-2/3 rounded-md mb-4"
-                                />
-                            )}
-                            <h2 className="text-3xl font-bold flex items-center gap-4 border-b pb-2">
-                                <img src={Tag} alt="Tag" className="w-8 h-8 inline-block" />
-                                {item.isFree && <span className="text-red-500">🎁 </span>}
-                                {item.title}
-                            </h2>
-                            <p className="text-gray-600">{item.description}</p>
-                        </div>
-                    ))}
+                    {items
+                        .filter(item => !showFreeOnly || item.isFree)
+                        .sort((a, b) =>
+                            sortByDate ? new Date(b.createdAt) - new Date(a.createdAt) : 0
+                        )
+                        .map(item => (
+                            <div
+                                key={item.id}
+                                className="min-h-[200px] sm:min-h-[250px] md:min-h-[300px] lg:min-h-[500px] cursor-pointer p-4 rounded-lg shadow-lg border transition-transform transform hover:scale-105 space-y-4"
+                                onClick={() => setSelectedItem(item)}
+                            >
+                                {item.imageUrl && (
+                                    <img
+                                        src={item.imageUrl}
+                                        alt={item.title}
+                                        className="w-full h-2/3 rounded-md mb-4"
+                                    />
+                                )}
+                                <h2 className="text-3xl font-bold flex items-center gap-4 border-b pb-2">
+                                    <img src={Tag} alt="Tag" className="w-8 h-8 inline-block" />
+                                    {item.isFree && <span className="text-red-500">🎁 </span>}
+                                    {item.title}
+                                </h2>
+                                <p className="text-gray-600">{item.description}</p>
+                            </div>
+                        ))}
                 </div>
             )}
 

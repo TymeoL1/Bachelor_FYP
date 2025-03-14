@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { db } from "../firebase/firestore";
-import { collection, getDocs, deleteDoc, doc, getDoc } from "firebase/firestore";
+import { collection, getDocs, deleteDoc, doc, getDoc, query, where } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 import { useLocation } from "react-router-dom";
 import ItemDetail from "./ItemDetail";
@@ -26,8 +26,21 @@ function DashBoard({ openPost, toggleSidebar }) {
     const auth = getAuth();
 
     const fetchItems = async () => {
-        const querySnapshot = await getDocs(collection(db, "items"));
-        setItems(querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        const currentUser = auth.currentUser;
+        if (!currentUser) {
+            console.log("User not logged in, skipping item fetch.");
+            return;
+        }
+    
+        try {
+            const querySnapshot = await getDocs(
+                query(collection(db, "items"), where("sellerId", "==", currentUser.uid))
+            );
+    
+            setItems(querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        } catch (error) {
+            console.error("Error fetching items:", error);
+        }
     };
 
     const fetchUserProfile = useCallback(async () => {
@@ -47,8 +60,17 @@ function DashBoard({ openPost, toggleSidebar }) {
     }, [fetchUserProfile, openSetupProfile]);
 
     const handleDelete = async (id) => {
-        await deleteDoc(doc(db, "items", id));
-        setItems(prev => prev.filter(item => item.id !== id));
+        try {
+            console.log(`Attempting to delete item with ID: ${id}`);
+    
+            await deleteDoc(doc(db, "items", id));
+    
+            console.log(`Item with ID: ${id} deleted successfully from Firestore!`);
+    
+            setItems(prev => prev.filter(item => item.id !== id));
+        } catch (error) {
+            console.error(`Error deleting item with ID: ${id}`, error);
+        }
     };
 
     return (

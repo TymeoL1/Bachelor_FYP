@@ -17,14 +17,19 @@ const images = [
 function PictureDisplay() {
     const navigate = useNavigate();
 
+    const handleCategoryClick = (category) => {
+        console.log(`User clicked on category: ${category}`);
+        navigate(`/main?category=${category}`);
+    };
+
     return (
         <div className="w-full px-6 mt-8">
             <div className="grid grid-cols-5 gap-4">
                 {images.map((img, index) => (
-                    <div 
-                        key={index} 
+                    <div
+                        key={index}
                         className="relative w-full h-[50vh] cursor-pointer"
-                        onClick={() => navigate(`/main?category=${img.category}`)}
+                        onClick={() => handleCategoryClick(img.category)}
                     >
                         <img src={img.src} alt={img.caption} className="w-full h-full object-cover rounded-lg shadow-lg" />
                         <div className="absolute bottom-4 left-4 text-white text-xl font-bold px-4 py-2 rounded underline">

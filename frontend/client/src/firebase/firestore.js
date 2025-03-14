@@ -42,6 +42,8 @@ const sendMessage = async (senderId, receiverId, messageText) => {
         return;
     }
 
+    console.log(`Storing message in Firestore - Sender: ${senderId}, Receiver: ${receiverId}, Text: ${messageText}`);
+
     const chatId = await getChatId(senderId, receiverId);
     if (!chatId) {
         console.error("Error: Failed to generate chatId");
@@ -56,7 +58,8 @@ const sendMessage = async (senderId, receiverId, messageText) => {
         text: messageText,
         timestamp: new Date(),
     });
-
+    
+    console.log(`Message stored successfully in Firestore - Chat ID: ${chatId}`);
     console.log("Message sent successfully to:", receiverId);
 };
 
