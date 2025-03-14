@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../firebase/firestore";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import SearchBar from "../components/SearchBar";
 import Menu from "../components/Menu";
@@ -10,43 +8,10 @@ import PictureDisplay from "../components/PictureDisplay";
 
 function Home({ openPost }) {
     const navigate = useNavigate();
-    const [items, setItems] = useState([]);
+    const location = useLocation();
+    const showPasswordAlert = location.state?.showPasswordAlert || false;
     const [searchKeyWord, setSearchKeyWord] = useState("");
-    const [filterFree, setFilterFree] = useState(false);
-    const [sortNewest, setSortNewest] = useState(true);
-    const [selectedCategory, setSelectedCategory] = useState("");
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-    useEffect(() => {
-        const fetchItems = async () => {
-            const querySnapshot = await getDocs(collection(db, "items"));
-            let itemsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-            if (searchKeyWord) {
-                itemsData = itemsData.filter(item =>
-                    item.title.toLowerCase().includes(searchKeyWord.toLowerCase()) ||
-                    item.description.toLowerCase().includes(searchKeyWord.toLowerCase())
-                );
-            }
-
-            if (filterFree) {
-                itemsData = itemsData.filter(item => item.isFree);
-            }
-
-            if (selectedCategory) {
-                itemsData = itemsData.filter(item => item.category === selectedCategory);
-            }
-
-            itemsData.sort((a, b) => sortNewest ?
-                b.createdAt.toMillis() - a.createdAt.toMillis() :
-                a.createdAt.toMillis() - b.createdAt.toMillis()
-            );
-
-            setItems(itemsData);
-        };
-        fetchItems();
-    }, [searchKeyWord, filterFree, sortNewest, selectedCategory]);
-
     return (
         <div className={`w-full min-h-screen ${isSidebarOpen ? "overflow-hidden" : ""}`}>
             <Header
@@ -54,6 +19,18 @@ function Home({ openPost }) {
                 onPost={openPost}
             />
 
+            {showPasswordAlert && (
+                <div className="fixed top-20 left-1/2 transform -translate-x-1/2 bg-yellow-300 text-black p-4 rounded-lg shadow-md">
+                    <p>You haven't set a password yet!</p>
+                    <button
+                        onClick={() => navigate("/dashboard", { state: { openSetupProfile: true } })}
+                        className="ml-4 bg-blue-500 text-white px-4 py-2 rounded-md"
+                    >
+                        Set a password now
+                    </button>
+                </div>
+            )}
+            
             <div
                 className="relative px-10 h-[50vh] sm:h-[50vh] xl:h-[80vh] bg-cover bg-center"
                 style={{ backgroundImage: `url('/bg04.jpg')` }}

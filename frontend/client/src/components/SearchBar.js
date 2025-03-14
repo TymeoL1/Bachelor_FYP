@@ -16,7 +16,7 @@ function SearchBar({ searchKeyWord, setSearchKeyWord }) {
             handleSearch();
         }
     };
-
+    
     return (
         <div className="relative mt-8 flex items-center gap-8 w-[700px] h-[100px]">
             <div className="flex-shrink-0 w-[150px] h-[150px]">

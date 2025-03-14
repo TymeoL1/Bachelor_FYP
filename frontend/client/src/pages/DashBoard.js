@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { db } from "../firebase/firestore";
 import { collection, getDocs, deleteDoc, doc, getDoc } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
+import { useLocation } from "react-router-dom";
 import ItemDetail from "./ItemDetail";
 import SetupProfile from "./SetupProfile";
 import ProductCard from "../components/ProductCard";
@@ -12,9 +13,12 @@ import userBg from "../assets/user.jpg";
 import Shelves from "../assets/warehouse.png";
 
 function DashBoard({ openPost, toggleSidebar }) {
+    const location = useLocation();
+    const openSetupProfile = location.state?.openSetupProfile || false;
+
     const [items, setItems] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
-    const [showProfile, setShowProfile] = useState(false);
+    const [showProfile, setShowProfile] = useState(openSetupProfile);
     const [user, setUser] = useState(null);
     const [showDetail, setShowDetail] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -26,17 +30,21 @@ function DashBoard({ openPost, toggleSidebar }) {
         setItems(querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
     };
 
-    const fetchUserProfile = async () => {
+    const fetchUserProfile = useCallback(async () => {
         const currentUser = auth.currentUser;
         if (!currentUser) return;
+
         const userDoc = await getDoc(doc(db, "users", currentUser.uid));
         if (userDoc.exists()) setUser(userDoc.data());
-    };
+    }, [auth]);
 
     useEffect(() => {
         fetchItems();
         fetchUserProfile();
-    }, []);
+        if (openSetupProfile) {
+            setShowProfile(true);
+        }
+    }, [fetchUserProfile, openSetupProfile]);
 
     const handleDelete = async (id) => {
         await deleteDoc(doc(db, "items", id));
@@ -44,7 +52,7 @@ function DashBoard({ openPost, toggleSidebar }) {
     };
 
     return (
-       <div className={`w-full min-h-screen ${isSidebarOpen ? "overflow-hidden" : ""}`}>
+        <div className={`w-full min-h-screen ${isSidebarOpen ? "overflow-hidden" : ""}`}>
             <Header toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} onPost={openPost} />
             <Menu isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} />
 
@@ -54,7 +62,7 @@ function DashBoard({ openPost, toggleSidebar }) {
                     <button onClick={() => setShowProfile(true)} className="absolute top-2 right-2 text-white">Manage</button>
                     {user && (
                         <div className="flex flex-col items-center mt-6 text-white">
-                            {user.avatarUrl && <img src={user.avatarUrl} className="w-24 h-24 rounded-full mb-3" />}
+                            {user.avatarUrl && <img src={user.avatarUrl} alt="Avatar" className="w-24 h-24 rounded-full mb-3" />}
                             <p className="font-semibold">{user.nickname || "User"}</p>
                             <div className="flex items-center mt-2">
                                 {user.country && countryFlags[user.country] && (
@@ -68,7 +76,7 @@ function DashBoard({ openPost, toggleSidebar }) {
             </div>
 
             <div className="container flex mx-auto p-6">
-                <img src={Shelves} className="w-16 h-16 object-contain" />
+                <img src={Shelves} alt="" className="w-16 h-16 object-contain" />
                 <h1 className="text-3xl font-bold mb-4 ml-4 mt-5">My Shelves</h1>
             </div>
 

@@ -14,7 +14,7 @@ function ShelfCard({ item, onClose }) {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             if (user) {
-                console.log("✅ Logged in User UID:", user.uid);
+                console.log("Logged in User UID:", user.uid);
                 setUserUid(user.uid);
             } else {
                 setUserUid(null);
@@ -22,11 +22,11 @@ function ShelfCard({ item, onClose }) {
         });
 
         return () => unsubscribe();
-    }, []);
+    }, [auth]);
 
     useEffect(() => {
         if (item && item.sellerId) {
-            console.log("📌 Found seller ID from item:", item.sellerId);
+            console.log("Found seller ID from item:", item.sellerId);
             setSellerUid(item.sellerId);
             if (item.seller) {
                 setSellerInfo({
@@ -39,7 +39,7 @@ function ShelfCard({ item, onClose }) {
 
     useEffect(() => {
         if (userUid && sellerUid) {
-            console.log("🔍 Checking seller identity:", userUid, "vs", sellerUid);
+            console.log("hecking seller identity:", userUid, "vs", sellerUid);
             setIsSeller(userUid === sellerUid);
         }
     }, [userUid, sellerUid]);

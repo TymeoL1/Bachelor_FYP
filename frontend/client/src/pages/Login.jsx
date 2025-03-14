@@ -11,7 +11,7 @@ import BgImage01 from "../components/BgImage01";
 import BgImage02 from "../components/BgImage02";
 import BgImage03 from "../components/BgImage03";
 import BgImage04 from "../components/BgImage04";
-import { checkIfAdmin } from "../firebase/firestore";
+import { checkIfAdmin, checkUserHasPassword } from "../firebase/firestore";
 
 const auth = getAuth(app);
 
@@ -33,14 +33,14 @@ function Login() {
                     sureName: sureName.trim()
                 })
             });
-    
+
             if (!response.ok) {
                 throw new Error("Oops! Wrong student ID or name. Please check and enter again！");
             }
-    
+
             const token = await response.text();
             await signInWithCustomToken(auth, token);
-    
+
             const user = auth.currentUser;
             if (user) {
                 const isAdmin = await checkIfAdmin(user.uid);
@@ -49,6 +49,17 @@ function Login() {
                 } else {
                     navigate("/home");
                 }
+            }
+
+            const userProfile = await checkUserHasPassword(user.uid);
+            console.log("Checking user profile:", userProfile);
+
+            if (userProfile && (!userProfile.password || userProfile.password.trim() === "")) {
+                console.log("User has no password set, redirecting to Home with alert.");
+                navigate("/home", { state: { showPasswordAlert: true } });
+            } else {
+                console.log("User has password, navigating to Home.");
+                navigate("/home");
             }
         } catch (err) {
             setError(err.message);

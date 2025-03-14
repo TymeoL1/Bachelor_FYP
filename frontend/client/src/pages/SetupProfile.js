@@ -5,6 +5,7 @@ import { updateUserProfile } from "../firebase/firestore";
 
 function SetupProfile({ closeProfile, user }) {
     const auth = getAuth();
+    const [password, setPassword] = useState("");
 
     const countryList = [
         { name: "United States", code: "US" },
@@ -27,10 +28,11 @@ function SetupProfile({ closeProfile, user }) {
     const [uploading, setUploading] = useState(false);
 
     useEffect(() => {
-        if (user) {
+        if (user && user.password) {
             setNickname(user.nickname || "");
             setCountry(user.country || "");
             setAvatarUrl(user.avatarUrl || "");
+            setPassword(user.password);
         }
     }, [user]);
 
@@ -53,7 +55,8 @@ function SetupProfile({ closeProfile, user }) {
             await updateUserProfile(currentUser.uid, {
                 nickname,
                 country,
-                avatarUrl: newAvatarUrl
+                avatarUrl: newAvatarUrl,
+                password: password.trim() ? password : user.password || ""
             });
 
             alert("Profile updated successfully!");
@@ -89,7 +92,7 @@ function SetupProfile({ closeProfile, user }) {
                 />
 
                 {/* national */}
-                 <select
+                <select
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
                     className="w-full px-3 py-2 border rounded-md mt-3"
@@ -109,6 +112,16 @@ function SetupProfile({ closeProfile, user }) {
                     onChange={(e) => setAvatar(e.target.files[0])}
                     className="w-full px-3 py-2 border rounded-md mt-3"
                 />
+
+                {/* set Password */}
+                <input
+                    type="password"
+                    placeholder="Set a password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-3 py-2 border rounded-md mt-3"
+                />
+
                 {/* submit*/}
                 <button
                     onClick={handleSubmit}

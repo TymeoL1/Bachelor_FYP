@@ -7,14 +7,12 @@ const storage = getStorage(app);
 
 /*user info */
 const getUserProfile = async (uid) => {
-    if (!uid) {
-        return null;
-    }
-
+    if (!uid) return null;
     try {
         const userDoc = await getDoc(doc(db, "users", uid));
         return userDoc.exists() ? userDoc.data() : null;
     } catch (error) {
+        console.error("Error fetching user profile:", error);
         return null;
     }
 };
@@ -129,4 +127,31 @@ const deleteItem = async (itemId) => {
     }
 };
 
-export { db, storage, getUserProfile, updateUserProfile, getItems, addItem, sendMessage, listenForMessages, checkIfAdmin, getAllItemsForAdmin, deleteItem};
+const checkUserHasPassword = async (uid) => {
+    if (!uid) return null;
+    try {
+        const userRef = doc(db, "users", uid);
+        const userDoc = await getDoc(userRef);
+
+        if (userDoc.exists()) {
+            const userData = userDoc.data();
+
+            if (!userData.password) {
+                console.log("Password not found, updating user...");
+                await setDoc(userRef, { password: "" }, { merge: true });
+                return { ...userData, password: "" };
+            }
+
+            return userData;
+        } else {
+            console.log("Creating new user document...");
+            await setDoc(userRef, { password: "" });
+            return { password: "" };
+        }
+    } catch (error) {
+        console.error("Error! ensuring user has password:", error);
+        return null;
+    }
+};
+
+export { db, storage, getUserProfile, updateUserProfile, getItems, addItem, sendMessage, listenForMessages, checkIfAdmin, getAllItemsForAdmin, deleteItem, checkUserHasPassword};
