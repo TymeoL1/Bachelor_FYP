@@ -1,13 +1,23 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import SearchIcon from "../assets/search.png";
+import DOMPurify from "dompurify";
 
 function SearchBar({ searchKeyWord, setSearchKeyWord }) {
     const navigate = useNavigate();
 
+    const sanitizeInput = (input) => {
+        let sanitized = DOMPurify.sanitize(input);
+        sanitized = sanitized.replace(/'|--/g, "");
+        return sanitized;
+    };
+
     const handleSearch = () => {
-        if (searchKeyWord.trim()) {
-            navigate(`/mainpage?search=${encodeURIComponent(searchKeyWord)}`);
+        const sanitizedKeyword = sanitizeInput(searchKeyWord);
+        console.log(`Secure search for keyword: ${sanitizedKeyword}`);
+
+        if (sanitizedKeyword.trim()) {
+            navigate(`/mainpage?search=${encodeURIComponent(sanitizedKeyword)}`);
         }
     };
 
@@ -16,7 +26,7 @@ function SearchBar({ searchKeyWord, setSearchKeyWord }) {
             handleSearch();
         }
     };
-    
+
     return (
         <div className="relative mt-8 flex items-center gap-8 w-[700px] h-[100px]">
             <div className="flex-shrink-0 w-[150px] h-[150px]">

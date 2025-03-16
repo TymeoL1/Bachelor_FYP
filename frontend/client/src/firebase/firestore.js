@@ -5,6 +5,7 @@ import { app } from "./config";
 const db = getFirestore(app);
 const storage = getStorage(app);
 
+
 /*user info */
 const getUserProfile = async (uid) => {
     if (!uid) return null;
@@ -58,7 +59,7 @@ const sendMessage = async (senderId, receiverId, messageText) => {
         text: messageText,
         timestamp: new Date(),
     });
-    
+
     console.log(`Message stored successfully in Firestore - Chat ID: ${chatId}`);
     console.log("Message sent successfully to:", receiverId);
 };
